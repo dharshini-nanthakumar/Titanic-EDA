@@ -1,0 +1,123 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+df = pd.read_csv("data/titanic.csv")
+print("=" * 50)
+print("DATASET LOADED SUCCESSFULLY!")
+print("=" * 50)
+print("\n--- FIRST 5 ROWS ---")
+print(df.head())
+print("\n--- LAST 5 ROWS ---")
+print(df.tail())
+print("\n--- DATASET INFORMATION ---")
+df.info()
+print("\n--- STATISTICAL SUMMARY ---")
+print(df.describe())
+print("\n--- DATASET SHAPE ---")
+print("Rows and Columns:", df.shape)
+print("\n--- COLUMN NAMES ---")
+print(df.columns.tolist())
+print("\n--- MISSING VALUES ---")
+print(df.isnull().sum())
+missing_percentage = (df.isnull().sum() / len(df)) * 100
+print("\n--- MISSING VALUE PERCENTAGE ---")
+print(missing_percentage.round(2))
+print("\n--- DATA CLEANING ---")
+df["Age"] = df["Age"].fillna(df["Age"].median())
+df["Embarked"] = df["Embarked"].fillna(df["Embarked"].mode()[0])
+df = df.drop(columns=["Cabin"])
+print("\nDuplicate rows before removal:", df.duplicated().sum())
+df = df.drop_duplicates()
+print("Duplicate rows after removal:", df.duplicated().sum())
+print("\n--- SURVIVAL RATE BY GENDER ---")
+gender_survival = df.groupby("Sex")["Survived"].mean()
+print(gender_survival)
+print("\n--- SURVIVAL RATE BY PASSENGER CLASS ---")
+class_survival = df.groupby("Pclass")["Survived"].mean()
+print(class_survival)
+print("\n--- AVERAGE AGE BY GENDER ---")
+age_analysis = df.groupby("Sex")["Age"].mean()
+print(age_analysis)
+print("\n--- FARE ANALYSIS BY PASSENGER CLASS ---")
+fare_analysis = df.groupby("Pclass")["Fare"].agg(
+    ["mean", "min", "max"]
+)
+print(fare_analysis)
+print("\n--- GROUPED SUMMARY BY PASSENGER CLASS ---")
+summary = df.groupby("Pclass").agg(
+    Average_Age=("Age", "mean"),
+    Average_Fare=("Fare", "mean"),
+    Total_Passengers=("PassengerId", "count"),
+    Survival_Rate=("Survived", "mean")
+)
+print(summary.round(2))
+survival_rate = df["Survived"].mean() * 100
+print("\n--- OVERALL SURVIVAL RATE ---")
+print(f"Overall Survival Rate: {survival_rate:.2f}%")
+children = df[df["Age"] < 18]
+print("\n--- CHILD PASSENGER ANALYSIS ---")
+print("Passengers under 18:", len(children))
+os.makedirs("outputs", exist_ok=True)
+df.to_csv("outputs/cleaned_titanic.csv", index=False)
+print("\nCleaned dataset saved successfully!")
+print("\n--- MISSING VALUES AFTER CLEANING ---")
+print(df.isnull().sum())
+print("\n--- CLEANED DATASET INFORMATION ---")
+df.info()
+print("\nData Cleaning Completed Successfully!")
+sns.set_theme(style="whitegrid")
+plt.figure(figsize=(8, 5))
+sns.barplot(data=df, x="Sex", y="Survived")
+plt.title("Survival Rate by Gender")
+plt.xlabel("Gender")
+plt.ylabel("Survival Rate")
+plt.tight_layout()
+plt.savefig("outputs/survival_by_gender.png")
+plt.show()
+plt.figure(figsize=(8, 5))
+sns.barplot(data=df, x="Pclass", y="Survived")
+plt.title("Survival Rate by Passenger Class")
+plt.xlabel("Passenger Class")
+plt.ylabel("Survival Rate")
+plt.tight_layout()
+plt.savefig("outputs/survival_by_class.png")
+plt.show()
+plt.figure(figsize=(8, 5))
+sns.histplot(data=df, x="Age", bins=30)
+plt.title("Age Distribution of Titanic Passengers")
+plt.xlabel("Age")
+plt.ylabel("Number of Passengers")
+plt.tight_layout()
+plt.savefig("outputs/age_distribution.png")
+plt.show()
+plt.figure(figsize=(8, 5))
+class_counts = df["Pclass"].value_counts().sort_index()
+plt.pie(
+    class_counts,
+    labels=["1st Class", "2nd Class", "3rd Class"],
+    autopct="%1.1f%%"
+)
+plt.title("Passenger Distribution by Class")
+plt.tight_layout()
+plt.savefig("outputs/passenger_class_distribution.png")
+plt.show()
+plt.figure(figsize=(10, 7))
+numeric_df = df.select_dtypes(include="number")
+sns.heatmap(
+    numeric_df.corr(),
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f"
+)
+plt.title("Correlation Heatmap")
+plt.tight_layout()
+plt.savefig("outputs/correlation_heatmap.png")
+plt.show()
+print("\n" + "=" * 50)
+print("TITANIC EDA PROJECT COMPLETED!")
+print("=" * 50)
+print("\nAll visualizations have been created and saved.")
+print("Cleaned dataset has been exported.")
+print("Check the outputs folder for generated files.")
